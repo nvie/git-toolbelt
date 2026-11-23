@@ -1,10 +1,7 @@
 #!/bin/sh
-set -e
+set -eu
 
-# Make sure we don't accidentally commit staged files
-git is-clean -i
-
-git commit \
-    --allow-empty \
-    --no-verify \
-    -m '------------------------------------------------------------------------'
+message='------------------------------------------------------------------------'
+head="$(git rev-parse --verify HEAD)"
+commit="$(git commit-tree -p "$head" -m "$message" "$head^{tree}")"
+git update-ref -m "commit: $message" HEAD "$commit" "$head"
